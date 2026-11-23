@@ -9,6 +9,7 @@ import {
   ValidateNested,
   Min,
   ArrayMinSize,
+  IsUUID,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PaymentMethod } from '@prisma/client';
@@ -32,6 +33,12 @@ class ManualOrderItemDto {
 }
 
 export class CreateManualOrderDto {
+  /** Cliente existente elegido en el buscador del admin. Sin él, se busca o
+   *  crea el usuario por correo (o por teléfono si no hay correo). */
+  @IsUUID()
+  @IsOptional()
+  userId?: string;
+
   @IsString()
   @IsNotEmpty()
   customerName: string;

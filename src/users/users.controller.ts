@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Role } from '@prisma/client';
@@ -41,6 +42,14 @@ export class UsersController {
   @Get()
   findAll() {
     return this.usersService.findAll();
+  }
+
+  // Declarado antes de ':id' para que "customer-search" no se tome como un id.
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN)
+  @Get('customer-search')
+  searchCustomers(@Query('q') q: string) {
+    return this.usersService.searchCustomers(q);
   }
 
   @UseGuards(AuthGuard('jwt'), RolesGuard)

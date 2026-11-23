@@ -117,11 +117,20 @@ export class OrdersService {
   }
 
   async createManualOrder(dto: CreateManualOrderDto) {
-    const { customerName, customerPhone, customerEmail, address, city, state, items, paymentMethod, shippingCost, discount, notes } = dto;
+    const { userId, customerName, customerPhone, customerEmail, address, city, state, items, paymentMethod, shippingCost, discount, notes } = dto;
+
+    // Si el admin eligió un cliente existente, la orden va a ese usuario: así
+    // no se duplica cuando, por ejemplo, ahora escribe desde otro número.
+    let user = userId
+      ? await this.prisma.user.findUnique({ where: { id: userId } })
+      : null;
+    if (userId && !user) {
+      throw new BadRequestException('El cliente seleccionado ya no existe.');
+    }
 
     // Buscar o crear usuario. Si no hay email, generamos uno interno por teléfono.
     const emailKey = customerEmail || `wa_${customerPhone.replace(/\D/g, '')}@whatsapp.nimvu`;
-    let user = await this.prisma.user.findUnique({ where: { email: emailKey } });
+    if (!user) user = await this.prisma.user.findUnique({ where: { email: emailKey } });
 
     if (!user) {
       const hashedPassword = await bcrypt.hash(Math.random().toString(36).slice(-10), 10);
