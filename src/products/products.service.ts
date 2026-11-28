@@ -26,17 +26,20 @@ export class ProductsService {
   async create(createProductDto: CreateProductDto) {
     const { variants, ...productData } = createProductDto;
     const slug = productData.slug || this.slugify(productData.name);
+    // El admin manda "" cuando no se elige categoria o universo; como id de una
+    // relacion eso revienta la llave foranea (500). Vacio = sin categoria.
+    const categoryId = createProductDto.categoryId || null;
 
     const universeId = await this.resolveUniverseId({
-      explicitUniverseId: createProductDto.universeId,
-      categoryId: createProductDto.categoryId,
+      explicitUniverseId: createProductDto.universeId || null,
+      categoryId,
     });
 
     const product = await this.prisma.product.create({
       data: {
         ...productData,
         slug,
-        categoryId: createProductDto.categoryId,
+        categoryId,
         universeId,
         variants: { create: variants },
       },
