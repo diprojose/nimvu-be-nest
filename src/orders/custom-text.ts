@@ -64,3 +64,43 @@ export function parseCustomText(
 
   return text;
 }
+
+/**
+ * Nombre de mascota grabado en el plato (CustomizationKind.PET_BOWL).
+ *
+ * Una sola linea y corto: va en relieve al frente del plato y con mas de 12
+ * letras la tipografia quedaria tan pequena que no se leeria. Solo letras,
+ * numeros, espacio y ' - & (la fuente del grabado los tiene todos). Los saltos
+ * de linea se vuelven espacios; el punto no se acepta porque en relieve no se lee.
+ */
+export const PET_NAME_MAX_LENGTH = 12;
+const PET_NAME_ALLOWED = /^[\p{L}\p{N} '&-]+$/u;
+
+export function normalizePetName(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim();
+}
+
+export function parsePetName(
+  raw: string | undefined,
+  productName: string,
+): string {
+  const name = normalizePetName(raw ?? '');
+
+  if (!name) {
+    throw new BadRequestException(
+      `Escribe el nombre de tu mascota para tu ${productName} antes de comprarlo.`,
+    );
+  }
+  if (name.length > PET_NAME_MAX_LENGTH) {
+    throw new BadRequestException(
+      `El nombre no puede tener mas de ${PET_NAME_MAX_LENGTH} caracteres.`,
+    );
+  }
+  if (!PET_NAME_ALLOWED.test(name)) {
+    throw new BadRequestException(
+      "El nombre solo puede llevar letras, numeros, espacios y los signos ' - &.",
+    );
+  }
+
+  return name;
+}

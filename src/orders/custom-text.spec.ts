@@ -1,5 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { normalizeCustomText, parseCustomText } from './custom-text';
+import {
+  normalizeCustomText,
+  parseCustomText,
+  parsePetName,
+} from './custom-text';
 
 describe('frase de producto personalizable', () => {
   it('quita espacios sobrantes, lineas vacias y el punto final', () => {
@@ -29,5 +33,21 @@ describe('frase de producto personalizable', () => {
     expect(() => parseCustomText(undefined, 'Tote')).toThrow(
       BadRequestException,
     );
+  });
+});
+
+describe('nombre de mascota del plato', () => {
+  it('quita espacios sobrantes y conserva lo que escribio el cliente', () => {
+    expect(parsePetName('  Lola   Mía ', 'plato')).toBe('Lola Mía');
+    expect(parsePetName("D'Artagnan", 'plato')).toBe("D'Artagnan");
+  });
+
+  it.each([
+    ['vacio', '  '],
+    ['demasiado largo', 'Supercalifrag'],
+    ['con emoji', 'Luna 🐶'],
+    ['con punto', 'Sr. Bigotes'],
+  ])('rechaza un nombre %s', (_, nombre) => {
+    expect(() => parsePetName(nombre, 'plato')).toThrow(BadRequestException);
   });
 });

@@ -1,4 +1,6 @@
+import { CustomizationKind } from '@prisma/client';
 import {
+  IsEnum,
   ArrayMaxSize,
   MaxLength,
   IsArray,
@@ -104,6 +106,11 @@ export class CreateProductDto {
   @IsBoolean()
   @IsOptional()
   isCustomizable?: boolean;
+
+  /** Frase del tote o nombre de mascota del plato (solo con isCustomizable). */
+  @IsEnum(CustomizationKind)
+  @IsOptional()
+  customKind?: CustomizationKind;
 
   /** Piezas que el cliente pinta con la paleta; [] = sin eleccion de color. */
   @IsArray()

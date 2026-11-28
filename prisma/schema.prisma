@@ -101,7 +101,7 @@ model User {
 }
 
 model Product {
-  id              String         @id @default(uuid())
+  id              String            @id @default(uuid())
   name            String
   description     String?
   price           Float
@@ -113,26 +113,30 @@ model Product {
   length          Float?
   // Rich Text Description
   longDescription String? // @db.Text is implied for String in Prisma unless specified otherwise, but for Postgres String is text.
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  isB2BOnly       Boolean        @default(false)
-  isActive        Boolean        @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  isB2BOnly       Boolean           @default(false)
+  isActive        Boolean           @default(true)
   /// El cliente escribe su propia frase (hoy: el tote bag personalizable).
   /// Con esto en true la orden exige `customText` en el item y la tienda
   /// muestra el personalizador en vez de la compra rapida.
-  isCustomizable  Boolean        @default(false)
+  isCustomizable  Boolean           @default(false)
+  /// Que escribe el cliente cuando `isCustomizable`: la frase del tote o el
+  /// nombre de la mascota del plato. Cambia las reglas del texto, la vista
+  /// previa de la tienda y el archivo de produccion del admin.
+  customKind      CustomizationKind @default(TOTE)
   /// Piezas que el cliente pinta con la paleta de FilamentColor, en el orden
   /// en que se muestran (p. ej. ["Funda", "Base"] en el plato de mascotas).
   /// Vacio = el producto no tiene eleccion de color.
-  colorParts      String[]       @default([])
-  slug            String?        @unique
+  colorParts      String[]          @default([])
+  slug            String?           @unique
   variants        Variant[]
   orderItems      OrderItem[]
   postSaleItems   PostSaleItem[]
   categoryId      String?
-  category        Category?      @relation(fields: [categoryId], references: [id])
+  category        Category?         @relation(fields: [categoryId], references: [id])
   universeId      String?
-  universe        Universe?      @relation(fields: [universeId], references: [id])
+  universe        Universe?         @relation(fields: [universeId], references: [id])
   collections     Collection[]
   discountPrice   Float?
   discountEndDate DateTime?
@@ -142,8 +146,8 @@ model Product {
   /// misma transaccion que modera una resena (ver ReviewsService). Existen
   /// para que el catalogo pueda pintar estrellas en cada tarjeta sin agregar
   /// sobre Review en cada carga.
-  ratingAverage   Float          @default(0)
-  ratingCount     Int            @default(0)
+  ratingAverage   Float             @default(0)
+  ratingCount     Int               @default(0)
 }
 
 enum DiscountType {
@@ -531,4 +535,11 @@ model FilamentColor {
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum CustomizationKind {
+  /// Frase estampada en el tote bag (orders/custom-text.ts → parseCustomText).
+  TOTE
+  /// Nombre de mascota en relieve en el plato (parsePetName).
+  PET_BOWL
 }

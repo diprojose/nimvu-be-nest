@@ -14,7 +14,7 @@ import { ShippingService } from '../shipping/shipping.service';
 import { DiscountsService } from '../discounts/discounts.service';
 import { ReviewTokenService } from '../reviews/review-token.service';
 import { OrderStatus, Prisma } from '@prisma/client';
-import { parseCustomText } from './custom-text';
+import { parseCustomText, parsePetName } from './custom-text';
 import { parseCustomColors } from './custom-colors';
 import * as bcrypt from 'bcrypt';
 
@@ -327,9 +327,11 @@ export class OrdersService {
         // La frase solo existe en productos personalizables: ahi es
         // obligatoria, y en cualquier otro se descarta aunque el cliente la
         // mande. Se valida antes de tocar el stock.
-        const customText = product.isCustomizable
-          ? parseCustomText(item.customText, product.name)
-          : undefined;
+        const customText = !product.isCustomizable
+          ? undefined
+          : product.customKind === 'PET_BOWL'
+            ? parsePetName(item.customText, product.name)
+            : parseCustomText(item.customText, product.name);
 
         if (product.colorParts.length > 0 && !activePalette) {
           activePalette = await tx.filamentColor.findMany({
