@@ -121,6 +121,10 @@ model Product {
   /// Con esto en true la orden exige `customText` en el item y la tienda
   /// muestra el personalizador en vez de la compra rapida.
   isCustomizable  Boolean        @default(false)
+  /// Piezas que el cliente pinta con la paleta de FilamentColor, en el orden
+  /// en que se muestran (p. ej. ["Funda", "Base"] en el plato de mascotas).
+  /// Vacio = el producto no tiene eleccion de color.
+  colorParts      String[]       @default([])
   slug            String?        @unique
   variants        Variant[]
   orderItems      OrderItem[]
@@ -247,24 +251,29 @@ model CheckoutLead {
 }
 
 model OrderItem {
-  id          String   @id @default(uuid())
-  productId   String
-  orderId     String
-  variantId   String?
-  variantName String?
+  id           String   @id @default(uuid())
+  productId    String
+  orderId      String
+  variantId    String?
+  variantName  String?
   /// Frase que el cliente escribio para un producto personalizable, ya
   /// normalizada (ver orders/custom-text.ts). Es lo que se estampa: el admin
   /// genera el arte a partir de este texto. `null` en productos normales.
-  customText  String?
+  customText   String?
+  /// Color elegido para cada pieza de `Product.colorParts`, como copia al
+  /// momento de la compra: [{ part, colorId, name, hex }]. Se guardan nombre y
+  /// hex para que el pedido siga diciendo que imprimir aunque el color se
+  /// renombre o se borre de la paleta. `null` en productos sin colores.
+  customColors Json?
   /// Lo que se acordó con el cliente después de la compra y no cabe en una
   /// variante: casi siempre el color ("lo quiere en azul"), porque la mayoría
   /// de productos no tiene variantes de color. Solo lo escribe el admin.
-  note        String?
-  quantity    Int
-  price       Float
-  product     Product  @relation(fields: [productId], references: [id])
-  variant     Variant? @relation(fields: [variantId], references: [id])
-  order       Order    @relation(fields: [orderId], references: [id])
+  note         String?
+  quantity     Int
+  price        Float
+  product      Product  @relation(fields: [productId], references: [id])
+  variant      Variant? @relation(fields: [variantId], references: [id])
+  order        Order    @relation(fields: [orderId], references: [id])
 }
 
 model Address {
@@ -508,4 +517,18 @@ model Review {
   @@unique([userId, productId])
   @@index([productId, status])
   @@index([status, createdAt])
+}
+
+/// Paleta de filamentos que el cliente puede elegir en los productos con
+/// `colorParts`. Es una sola para toda la tienda: si se acaba un filamento se
+/// desactiva aqui y desaparece del personalizador, sin tocar los productos.
+model FilamentColor {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  /// "#RRGGBB": lo que pinta la vista previa de la tienda.
+  hex       String
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -16,6 +16,7 @@ import { ShippingModule } from './shipping/shipping.module';
 import { WompiModule } from './wompi/wompi.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { UniversesModule } from './universes/universes.module';
+import { FilamentColorsModule } from './filament-colors/filament-colors.module';
 import { BannersModule } from './banners/banners.module';
 import { CommonModule } from './common/common.module';
 import { PostSaleModule } from './post-sale/post-sale.module';
@@ -40,6 +41,7 @@ import { PricingModule } from './pricing/pricing.module';
     WompiModule,
     ExpensesModule,
     UniversesModule,
+    FilamentColorsModule,
     BannersModule,
     CommonModule,
     PostSaleModule,

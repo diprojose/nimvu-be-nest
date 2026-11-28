@@ -15,6 +15,7 @@ import { DiscountsService } from '../discounts/discounts.service';
 import { ReviewTokenService } from '../reviews/review-token.service';
 import { OrderStatus, Prisma } from '@prisma/client';
 import { parseCustomText } from './custom-text';
+import { parseCustomColors } from './custom-colors';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
@@ -304,7 +305,10 @@ export class OrdersService {
         variantId?: string;
         variantName?: string;
         customText?: string;
+        customColors?: Prisma.InputJsonValue;
       }[] = [];
+      // La paleta se carga solo si algun producto del pedido tiene colores.
+      let activePalette: { id: string; name: string; hex: string }[] | undefined;
       // 2. Validate Items & Calculate Total
       for (const item of createOrderDto.items) {
         const product = await tx.product.findUnique({
@@ -326,6 +330,18 @@ export class OrdersService {
         const customText = product.isCustomizable
           ? parseCustomText(item.customText, product.name)
           : undefined;
+
+        if (product.colorParts.length > 0 && !activePalette) {
+          activePalette = await tx.filamentColor.findMany({
+            where: { isActive: true },
+            select: { id: true, name: true, hex: true },
+          });
+        }
+        const customColors = parseCustomColors(
+          item.customColors,
+          product,
+          activePalette ?? [],
+        );
 
         // Handle Variant Logic
         if (item.variantId) {
@@ -400,6 +416,7 @@ export class OrdersService {
           variantId: item.variantId,
           variantName,
           customText,
+          customColors: customColors as unknown as Prisma.InputJsonValue | undefined,
           quantity: item.quantity,
           price: price,
         });

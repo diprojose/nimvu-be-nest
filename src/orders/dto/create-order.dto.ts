@@ -11,6 +11,7 @@ import {
   IsBoolean,
   IsEnum,
   ArrayMinSize,
+  ArrayMaxSize,
   MaxLength,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
@@ -25,6 +26,19 @@ const Trim = () =>
   Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   );
+
+/** Color elegido para una pieza (ver orders/custom-colors.ts). */
+class CustomColorChoiceDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(40)
+  part: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  colorId: string;
+}
 
 class OrderItemDto {
   @IsString()
@@ -48,6 +62,17 @@ class OrderItemDto {
   @MaxLength(200)
   @IsOptional()
   customText?: string;
+
+  /**
+   * Colores por pieza para productos con `colorParts`. Igual que la frase: si
+   * hacen falta y si existen lo decide el servicio.
+   */
+  @IsArray()
+  @ArrayMaxSize(10)
+  @ValidateNested({ each: true })
+  @Type(() => CustomColorChoiceDto)
+  @IsOptional()
+  customColors?: CustomColorChoiceDto[];
 }
 
 /**

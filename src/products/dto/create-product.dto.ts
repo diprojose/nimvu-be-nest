@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  MaxLength,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -102,6 +104,15 @@ export class CreateProductDto {
   @IsBoolean()
   @IsOptional()
   isCustomizable?: boolean;
+
+  /** Piezas que el cliente pinta con la paleta; [] = sin eleccion de color. */
+  @IsArray()
+  @ArrayMaxSize(4)
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  @MaxLength(40, { each: true })
+  @IsOptional()
+  colorParts?: string[];
 
   @IsArray()
   @ValidateNested({ each: true })

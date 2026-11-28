@@ -25,6 +25,24 @@ const customTextHtml = (item: { customText?: string | null }): string => {
   return `<br/><span style="font-size:12px;color:#666;">Frase: “${safe}.”</span>`;
 };
 
+/**
+ * Colores elegidos por pieza (OrderItem.customColors), para la fila del item.
+ * Los nombres vienen de la paleta del admin, pero igual se escapan.
+ */
+const customColorsHtml = (item: { customColors?: unknown }): string => {
+  if (!Array.isArray(item.customColors) || item.customColors.length === 0) return '';
+  const esc = (v: unknown) =>
+    String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  const parts = (item.customColors as { part?: string; name?: string }[])
+    .map((c) => `${esc(c.part)}: ${esc(c.name)}`)
+    .join(' · ');
+  return `<br/><span style="font-size:12px;color:#666;">Colores: ${parts}</span>`;
+};
+
 @Injectable()
 export class MailService {
   constructor(private mailerService: MailerService) {}
@@ -106,7 +124,7 @@ export class MailService {
           <tr>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:12px;">
               <img src="${imageUrl}" alt="${productName}" style="width:60px;height:60px;object-fit:cover;border-radius:4px;"/>
-              <span>${productName}${variantName}${customTextHtml(item)}</span>
+              <span>${productName}${variantName}${customTextHtml(item)}${customColorsHtml(item)}</span>
             </td>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;text-align:right;">$${item.price.toLocaleString('es-CO')}</td>
@@ -250,7 +268,7 @@ export class MailService {
             <td style="padding:10px 8px;border-bottom:1px solid #eee;">
               <div style="display:flex;align-items:center;gap:10px;">
                 <img src="${imageUrl}" alt="${productName}" style="width:50px;height:50px;object-fit:cover;border-radius:4px;"/>
-                <span style="font-size:14px;">${productName}${variantName} x${item.quantity}${customTextHtml(item)}</span>
+                <span style="font-size:14px;">${productName}${variantName} x${item.quantity}${customTextHtml(item)}${customColorsHtml(item)}</span>
               </div>
             </td>
             <td style="padding:10px 8px;border-bottom:1px solid #eee;text-align:right;font-weight:bold;">
@@ -378,7 +396,7 @@ export class MailService {
           <tr>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:12px;">
               <img src="${imageUrl}" alt="${productName}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;"/>
-              <span>${productName}${variantName}${customTextHtml(item)}</span>
+              <span>${productName}${variantName}${customTextHtml(item)}${customColorsHtml(item)}</span>
             </td>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;text-align:center;">${item.quantity}</td>
             <td style="padding:12px 8px;border-bottom:1px solid #eee;text-align:right;">$${item.price.toLocaleString('es-CO')}</td>
